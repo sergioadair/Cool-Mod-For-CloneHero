@@ -414,10 +414,15 @@ adds the mouse:
 
 - **Main menu, the Settings sections and the Quit question:** point at an
   option to highlight it, click to pick it.
-- **Lists that scroll** (each Settings screen, your profile options and the
-  song list): scroll with the **wheel** or drag the **scroll bar**, and click
-  an option to pick it. Moving the mouse alone does not move the list. In
-  Settings, click a switch to flip it or drag a slider to set it.
+- **Lists that scroll** (each Settings screen, your profile options, the
+  song list and the Modifiers page): scroll with the **wheel** or drag the
+  **scroll bar**, and click an option to pick it. Moving the mouse alone does
+  not move the list. In Settings, click a switch to flip it or drag a slider
+  to set it.
+- **After picking a song:** each player's panel (Ready, Instrument,
+  Difficulty, Modifiers) works with the mouse, whoever's panel it is.
+- **Pause menu:** Resume, Restart, Options, Song Settings and the rest, while
+  the song is paused. While you play, the mouse does nothing.
 - **Right click** goes back, like the red button.
 - **Player 1's "Press Start" box:** click it to join with the keyboard and
   pick your profile. Click it again to open your profile options; click the

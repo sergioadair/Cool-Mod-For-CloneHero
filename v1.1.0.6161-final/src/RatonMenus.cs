@@ -153,7 +153,10 @@ namespace CloneHeroMod
         // vez: guardada, se quedaba con lo que vio la primera vez.
         private static bool ConScroll(Il2Cpp.BaseMenu b)
         {
-            bool cambiante = b.TryCast<Il2Cpp.PlayerProfileMenu>() != null;
+            // Tambien el panel de cada jugador al elegir cancion: sus paginas
+            // (Ready, Instrument, Difficulty, Modifiers) cambian las filas.
+            bool cambiante = b.TryCast<Il2Cpp.PlayerProfileMenu>() != null
+                          || b.TryCast<Il2Cpp.PlayerSelectionMenu>() != null;
             bool antes;
             bool habia = scroll.TryGetValue(b.Pointer, out antes);
             if (habia && !cambiante)
@@ -178,6 +181,13 @@ namespace CloneHeroMod
                         }
                     }
                 }
+                // Los paneles de jugador deciden por su pagina, y nada mas: su
+                // area con scroll propia siempre parece desbordar.
+                if (b.TryCast<Il2Cpp.PlayerSelectionMenu>() != null)
+                {
+                    r = PaginaConScroll(b);
+                }
+                else
                 r = b.TryCast<Il2Cpp.BaseSettingMenu>() != null
                     || b.TryCast<Il2Cpp.SongSelect>() != null
                     || (opciones != null && opciones.Length > visibles)
@@ -190,6 +200,19 @@ namespace CloneHeroMod
             }
             scroll[b.Pointer] = r;
             return r;
+        }
+
+        // Durante la cancion: solo con el juego en pausa (GameManager pone
+        // Time.timeScale a 0 y PauseMenu lo devuelve a 1; lo mismo que mira
+        // ImagenesCancion para pausar sus videos). Mientras se toca, esto es
+        // una comparacion y nada mas.
+        public static void TickEnJuego()
+        {
+            if (Time.timeScale > 0.001f)
+            {
+                return;
+            }
+            Tick();
         }
 
         public static void Tick()
@@ -269,18 +292,20 @@ namespace CloneHeroMod
                 // tanto): mientras esten, solo ellas atienden, o el raton
                 // tocaria el menu de detras.
                 int exclusiva = 0;
+                bool hayPaneles = false;
                 for (int i = 0; i < lista.Length; i++)
                 {
                     if (Valido(lista[i]) && Prioridad(lista[i]) >= PrioridadPerfil)
                     {
                         exclusiva = Math.Max(exclusiva, Prioridad(lista[i]));
+                        hayPaneles |= lista[i].TryCast<Il2Cpp.PlayerSelectionMenu>() != null;
                     }
                 }
                 bool hayConfirmacion = exclusiva > 0;
 
                 // La casilla del jugador 1 ("Press Start"): unirse o abrir
                 // las opciones del perfil.
-                if (clic && exclusiva < PrioridadConfirmacion && Casilla(m))
+                if (clic && exclusiva < PrioridadConfirmacion && !hayPaneles && Casilla(m))
                 {
                     return;
                 }
@@ -311,6 +336,35 @@ namespace CloneHeroMod
                     if (pp != null && ConPerfil(pp) && !DentroDelPanel(pp, m))
                     {
                         CerrarPerfil(pp);
+                        return;
+                    }
+                }
+                // Paneles de jugador (al elegir cancion): el raton maneja el
+                // que tiene encima, sea de quien sea. Sin fila debajo, el panel
+                // que lo contiene; y si hay varios y no esta sobre ninguno, la
+                // rueda y el clic derecho no tocan nada (serian de otro).
+                if (menu == null && atiende != null
+                    && atiende.TryCast<Il2Cpp.PlayerSelectionMenu>() != null)
+                {
+                    int paneles = 0;
+                    for (int i = 0; i < lista.Length; i++)
+                    {
+                        Il2Cpp.BaseMenu b = lista[i];
+                        Il2Cpp.PlayerSelectionMenu ps = b != null ? b.TryCast<Il2Cpp.PlayerSelectionMenu>() : null;
+                        if (ps == null || !Valido(b))
+                        {
+                            continue;
+                        }
+                        paneles++;
+                        RectTransform nombre = ps.playerName != null
+                            ? ps.playerName.GetComponent<RectTransform>() : null;
+                        if (menu == null && Dentro(b, nombre, m, false))
+                        {
+                            menu = b;
+                        }
+                    }
+                    if (menu == null && paneles > 1)
+                    {
                         return;
                     }
                 }
@@ -452,8 +506,15 @@ namespace CloneHeroMod
             if (pp != null) return EligiendoPerfil(pp) ? PrioridadPerfil : 0;
             if (b.TryCast<Il2Cpp.BaseSettingMenu>() != null) return 3;
             if (b.TryCast<Il2Cpp.SongSelect>() != null) return 3;
+            // Los paneles de jugador van por encima de la lista de canciones
+            // (que puede seguir activa detras), igual que la eleccion de perfil.
+            if (b.TryCast<Il2Cpp.PlayerSelectionMenu>() != null) return PrioridadPerfil;
             if (b.TryCast<Il2Cpp.SettingsMenu>() != null) return 2;
             if (b.TryCast<Il2Cpp.MainMenu>() != null) return 1;
+            // Pausa: el menu y sus pantallas (Options, Song Settings).
+            if (b.TryCast<Il2Cpp.InGameSettingsMenu>() != null) return 3;
+            if (b.TryCast<Il2Cpp.SongSettingsMenu>() != null) return 3;
+            if (b.TryCast<Il2Cpp.PauseMenu>() != null) return 2;
             return 0;
         }
 
@@ -466,6 +527,11 @@ namespace CloneHeroMod
         // sin caja de fondo son separadores y no cuentan.
         private static int FilaBajo(Il2Cpp.BaseMenu b, Vector3 m)
         {
+            Il2Cpp.PlayerSelectionMenu ps = b.TryCast<Il2Cpp.PlayerSelectionMenu>();
+            if (ps != null)
+            {
+                return FilaDePanel(ps, m);
+            }
             var textos = b.textObjects;
             if (textos == null)
             {
@@ -860,28 +926,28 @@ namespace CloneHeroMod
         // no se sabe que tamano tiene.
         private static bool DentroDelPanel(Il2Cpp.PlayerProfileMenu p, Vector3 m)
         {
+            return Dentro(p, p.profileBackground != null ? p.profileBackground.rectTransform : null, m, true);
+        }
+
+        // Si el punto cae en el rectangulo que cubren las filas de un menu y
+        // un elemento extra (su cabecera), con un margen. sinMedidas: lo que
+        // se responde si no hay nada que medir.
+        private static bool Dentro(Il2Cpp.BaseMenu p, RectTransform extra, Vector3 m, bool sinMedidas)
+        {
             float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
-            Vector3[] esquinas = new Vector3[4];
             void Sumar(RectTransform rt)
             {
                 if (rt == null || !rt.gameObject.activeInHierarchy)
                 {
                     return;
                 }
-                rt.GetWorldCorners(esquinas);
-                Camera cam = CamaraDe(rt);
-                for (int k = 0; k < 4; k++)
-                {
-                    Vector2 s = RectTransformUtility.WorldToScreenPoint(cam, esquinas[k]);
-                    x0 = Math.Min(x0, s.x); y0 = Math.Min(y0, s.y);
-                    x1 = Math.Max(x1, s.x); y1 = Math.Max(y1, s.y);
-                }
+                EnPantalla(rt, CamaraDe(rt), out Vector2 a, out Vector2 c);
+                x0 = Math.Min(x0, a.x); y0 = Math.Min(y0, a.y);
+                x1 = Math.Max(x1, c.x); y1 = Math.Max(y1, c.y);
             }
-            if (p.profileBackground != null)
-            {
-                Sumar(p.profileBackground.rectTransform);
-            }
-            var textos = p.textObjects;
+            Sumar(extra);
+            Il2Cpp.PlayerSelectionMenu ps = p.TryCast<Il2Cpp.PlayerSelectionMenu>();
+            var textos = ps != null ? PaginaVisible(ps) : p.textObjects;
             if (textos != null)
             {
                 for (int k = 0; k < textos.Length; k++)
@@ -891,7 +957,7 @@ namespace CloneHeroMod
             }
             if (x0 > x1)
             {
-                return true;      // sin medidas: mejor no cerrar
+                return sinMedidas;
             }
             const float margen = 12f;
             return m.x >= x0 - margen && m.x <= x1 + margen && m.y >= y0 - margen && m.y <= y1 + margen;
@@ -1063,6 +1129,107 @@ namespace CloneHeroMod
             return c.renderMode == RenderMode.ScreenSpaceOverlay ? null : c.worldCamera;
         }
 
+        // ------------------------------------------------- paneles de jugador
+        // El panel de cada jugador al elegir cancion (PlayerSelectionMenu) no
+        // usa textObjects ni menuStrings (estan vacios): cada pagina tiene su
+        // propia lista de textos y el juego ensena solo la de la pagina actual.
+        // La seleccion si es la normal del menu (por eso la rueda ya iba), asi
+        // que la fila j de la pagina visible es la posicion j de siempre.
+        private static Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<Il2CppTMPro.TextMeshProUGUI>
+            PaginaVisible(Il2Cpp.PlayerSelectionMenu p)
+        {
+            var paginas = new[] { p.confirmTexts, p.instrumentTexts, p.difficultyTexts, p.modifierTexts };
+            for (int i = 0; i < paginas.Length; i++)
+            {
+                var a = paginas[i];
+                if (a == null)
+                {
+                    continue;
+                }
+                for (int j = 0; j < a.Length; j++)
+                {
+                    if (a[j] != null && a[j].gameObject.activeInHierarchy && !string.IsNullOrEmpty(a[j].text))
+                    {
+                        return a;
+                    }
+                }
+            }
+            return null;
+        }
+
+        // De sus paginas, solo Modifiers tiene scroll: ahi va la rueda y el
+        // clic. Las demas (las opciones principales, Instrument, Difficulty)
+        // son cortas y usan el paso del raton, como el menu principal.
+        private static bool PaginaConScroll(Il2Cpp.BaseMenu b)
+        {
+            Il2Cpp.PlayerSelectionMenu p = b.TryCast<Il2Cpp.PlayerSelectionMenu>();
+            if (p == null)
+            {
+                return false;
+            }
+            var visible = PaginaVisible(p);
+            return visible != null && p.modifierTexts != null && visible.Pointer == p.modifierTexts.Pointer;
+        }
+
+        // Cuenta todo el ancho del panel, no solo las letras: los textos van
+        // centrados y el resaltado ocupa la fila entera.
+        private static int FilaDePanel(Il2Cpp.PlayerSelectionMenu p, Vector3 m)
+        {
+            var textos = PaginaVisible(p);
+            if (textos == null)
+            {
+                return -1;
+            }
+            float x0 = float.MaxValue, x1 = float.MinValue;
+            for (int j = 0; j < textos.Length; j++)
+            {
+                var t = textos[j];
+                if (t == null || !t.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+                EnPantalla(t.rectTransform, Camara(t), out Vector2 a, out Vector2 c);
+                x0 = Math.Min(x0, a.x);
+                x1 = Math.Max(x1, c.x);
+            }
+            const float margen = 40f;
+            if (m.x < x0 - margen || m.x > x1 + margen)
+            {
+                return -1;
+            }
+            for (int j = 0; j < textos.Length; j++)
+            {
+                var t = textos[j];
+                if (t == null || !t.gameObject.activeInHierarchy || string.IsNullOrEmpty(t.text))
+                {
+                    continue;
+                }
+                EnPantalla(t.rectTransform, Camara(t), out Vector2 a, out Vector2 c);
+                if (m.y >= a.y && m.y <= c.y)
+                {
+                    return j;
+                }
+            }
+            return -1;
+        }
+
+        // El rectangulo de un elemento en pixeles de pantalla (abajo-izquierda
+        // y arriba-derecha). NO con GetWorldCorners: esta recortada del juego
+        // (ver EtiquetaDificultad) y devuelve ceros. Las esquinas se sacan de
+        // su rect local con TransformPoint.
+        private static void EnPantalla(RectTransform rt, Camera cam, out Vector2 a, out Vector2 c)
+        {
+            Rect r = rt.rect;
+            Vector2 p0 = RectTransformUtility.WorldToScreenPoint(cam, rt.TransformPoint(new Vector3(r.xMin, r.yMin, 0f)));
+            Vector2 p1 = RectTransformUtility.WorldToScreenPoint(cam, rt.TransformPoint(new Vector3(r.xMax, r.yMax, 0f)));
+            Vector2 p2 = RectTransformUtility.WorldToScreenPoint(cam, rt.TransformPoint(new Vector3(r.xMin, r.yMax, 0f)));
+            Vector2 p3 = RectTransformUtility.WorldToScreenPoint(cam, rt.TransformPoint(new Vector3(r.xMax, r.yMin, 0f)));
+            a = new Vector2(Math.Min(Math.Min(p0.x, p1.x), Math.Min(p2.x, p3.x)),
+                            Math.Min(Math.Min(p0.y, p1.y), Math.Min(p2.y, p3.y)));
+            c = new Vector2(Math.Max(Math.Max(p0.x, p1.x), Math.Max(p2.x, p3.x)),
+                            Math.Max(Math.Max(p0.y, p1.y), Math.Max(p2.y, p3.y)));
+        }
+
         private static Camera Camara(Graphic g)
         {
             Canvas c = g.canvas;
@@ -1162,7 +1329,8 @@ namespace CloneHeroMod
         {
             mConfirmar.Invoke(b, null);
             if (mSoltarConfirmar != null && (b.TryCast<Il2Cpp.PlayerProfileMenu>() != null
-                                             || b.TryCast<Il2Cpp.SongSelect>() != null))
+                                             || b.TryCast<Il2Cpp.SongSelect>() != null
+                                             || b.TryCast<Il2Cpp.PauseMenu>() != null))
             {
                 mSoltarConfirmar.Invoke(b, null);
             }

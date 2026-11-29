@@ -75,6 +75,9 @@ namespace CloneHeroMod
                 // atlas de trastes solo esta cargado aqui. Son unos pocos
                 // intentos al principio y despues no vuelve a mirar.
                 TexturasPersonalizadas.TickEnJuego();
+                // El raton en el menu de pausa: mientras se toca, una sola
+                // comparacion por fotograma.
+                RatonMenus.TickEnJuego();
                 return;
             }
             // F10 lanza el calculo de dificultad de toda la biblioteca.
