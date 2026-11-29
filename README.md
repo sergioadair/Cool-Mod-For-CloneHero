@@ -441,7 +441,7 @@ the last word. Replace the file to use your own: `.opus`, `.ogg`, `.mp3` and
 
 Toggle it and set its volume in `Settings > Audio`.
 
-### 🎚️ A volume for each sound effect
+### 🔈 A volume for each sound effect
 
 Too loud a miss sound, or a menu click you'd rather not hear? Each of the
 game's sound effects has its own volume bar in `Settings > Audio`: song start,
@@ -450,7 +450,7 @@ decrease, highway rewind, song fail, and the menu scroll, confirm and back
 sounds.
 
 100% is the game's normal volume, and the Master and Sound Effects volumes
-still apply on top. Freestyle drums are not included.
+still apply on top.
 
 ### 🔄 One-click updates
 
