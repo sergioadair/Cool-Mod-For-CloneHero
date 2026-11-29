@@ -96,6 +96,46 @@ namespace CloneHeroMod
             }
         }
 
+        // Porcentaje de cada efecto del juego (VolumenEfectos), 0..1, una clave
+        // por grupo en [mods]. Se lee la primera vez que se pide y, si no esta,
+        // se escribe al 100 %.
+        private static readonly System.Collections.Generic.Dictionary<string, float> volumenesEfecto =
+            new System.Collections.Generic.Dictionary<string, float>();
+
+        public static float VolumenEfecto(string clave)
+        {
+            float v;
+            if (volumenesEfecto.TryGetValue(clave, out v))
+            {
+                return v;
+            }
+            try
+            {
+                v = LeerOEscribir(RutaSettings(), clave, 1f, 0f, 1f);
+            }
+            catch (Exception ex)
+            {
+                v = 1f;
+                MelonLogger.Warning("[Ajustes] leer " + clave + ": " + ex.Message);
+            }
+            volumenesEfecto[clave] = v;
+            return v;
+        }
+
+        public static void GuardarVolumenEfecto(string clave, float volumen)
+        {
+            try
+            {
+                float v = Math.Max(0f, Math.Min(1f, volumen));
+                volumenesEfecto[clave] = v;
+                EscribirClave(RutaSettings(), Seccion, clave, v);
+            }
+            catch (Exception ex)
+            {
+                MelonLogger.Warning("[Ajustes] guardar " + clave + ": " + ex.Message);
+            }
+        }
+
         public static bool SfxFinActivo
         {
             get

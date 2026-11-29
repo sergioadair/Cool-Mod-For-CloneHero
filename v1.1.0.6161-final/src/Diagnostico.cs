@@ -172,6 +172,7 @@ namespace CloneHeroMod
                 OpcionCalcular.Tick();
                 MenuVideo.Tick();
                 MenuAudio.Tick();
+                VolumenEfectos.Tick();
                 MenuGameplay.Tick();
                 ChartsFaltantes.Tick();
                 OverlayProgreso.Refrescar();

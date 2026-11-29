@@ -89,6 +89,7 @@ namespace CloneHeroMod
                 vigilante.Preparar(a);
                 FilasMenu.Anadir(a, Texto(), PrefijoInterruptor);
                 volumen.Anadir(a);
+                VolumenEfectos.Anadir(a);
             }
             catch (Exception ex)
             {
@@ -111,6 +112,7 @@ namespace CloneHeroMod
             try
             {
                 volumen.Tick(menuAudio);
+                VolumenEfectos.TickMenu(menuAudio);
                 if (vigilante.RecienAbierta(menuAudio) == null)
                 {
                     return;

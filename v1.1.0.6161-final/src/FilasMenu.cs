@@ -861,7 +861,21 @@ namespace CloneHeroMod
                 {
                     return;
                 }
+                bool desenrollada = Desenrollada(m.caja);
+                if (desenrollada)
+                {
+                    FijarArriba(m.caja);
+                }
+                float antes = m.caja.rect.height;
                 m.caja.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, hacen);
+                if (desenrollada)
+                {
+                    // Que crezca solo hacia abajo: el borde de arriba, quieto.
+                    float pivote = m.caja.pivot.y;
+                    Vector2 p = m.caja.anchoredPosition;
+                    p.y -= (hacen - antes) * (1f - pivote);
+                    m.caja.anchoredPosition = p;
+                }
                 UnityEngine.UI.LayoutRebuilder.MarkLayoutForRebuild(m.caja);
                 MelonLogger.Msg("[Filas] " + clave + ": caja a "
                     + hacen.ToString("0") + " para " + filas.ToString() + " filas");
@@ -869,6 +883,55 @@ namespace CloneHeroMod
             catch (Exception ex)
             {
                 MelonLogger.Warning("[Filas] alto: " + ex.Message);
+            }
+        }
+
+        // Audio esta "desenrollado" (UnrollChildMenuitems): etiquetas, cajas y
+        // widgets cuelgan directamente del contenedor, anclados a el. Al
+        // agrandarlo se movian y estiraban todos (el desplegable de Audio
+        // Backend se volvia un recuadro enorme y las filas bajaban). Se
+        // reconoce por tener etiquetas como hijas directas.
+        private static bool Desenrollada(RectTransform caja)
+        {
+            for (int i = 0; i < caja.childCount; i++)
+            {
+                if (caja.GetChild(i).GetComponent<Il2CppTMPro.TextMeshProUGUI>() != null)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // Ancla cada hijo al borde de arriba del contenedor sin moverlo: misma
+        // distancia al borde superior y mismo alto. Asi, al agrandar la caja,
+        // nada se mueve ni cambia de tamano.
+        private static void FijarArriba(RectTransform caja)
+        {
+            float arriba = caja.rect.yMax;
+            for (int i = 0; i < caja.childCount; i++)
+            {
+                RectTransform h = caja.GetChild(i).TryCast<RectTransform>();
+                if (h == null)
+                {
+                    continue;
+                }
+                if (h.anchorMin.y == 1f && h.anchorMax.y == 1f)
+                {
+                    continue;      // ya anclado arriba
+                }
+                Rect r = h.rect;
+                float y = h.localPosition.y;
+                float sup = y + r.yMax - arriba;     // <= 0: por debajo del borde
+                float inf = y + r.yMin - arriba;
+                Vector2 amin = h.anchorMin, amax = h.anchorMax;
+                amin.y = 1f; amax.y = 1f;
+                h.anchorMin = amin;
+                h.anchorMax = amax;
+                Vector2 omin = h.offsetMin, omax = h.offsetMax;
+                omin.y = inf; omax.y = sup;
+                h.offsetMin = omin;
+                h.offsetMax = omax;
             }
         }
 

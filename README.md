@@ -47,6 +47,7 @@ Two builds are available, one per game version:
   - [Import from another copy of the game](#-import-from-another-copy-of-the-game)
   - [Use the mouse in the menus](#-use-the-mouse-in-the-menus)
   - [Custom sound when you finish a song](#-custom-sound-when-you-finish-a-song)
+  - [A volume for each sound effect](#-a-volume-for-each-sound-effect)
   - [One-click updates](#-one-click-updates)
   - [Works with GHLarp](#-works-with-ghlarp)
   - [Stays out of the way while you play](#-stays-out-of-the-way-while-you-play)
@@ -440,6 +441,17 @@ the last word. Replace the file to use your own: `.opus`, `.ogg`, `.mp3` and
 
 Toggle it and set its volume in `Settings > Audio`.
 
+### 🎚️ A volume for each sound effect
+
+Too loud a miss sound, or a menu click you'd rather not hear? Each of the
+game's sound effects has its own volume bar in `Settings > Audio`: song start,
+Star Power (gained, ready, activate, end), miss note, lose multiplier, ghost
+decrease, highway rewind, song fail, and the menu scroll, confirm and back
+sounds.
+
+100% is the game's normal volume, and the Master and Sound Effects volumes
+still apply on top. Freestyle drums are not included.
+
 ### 🔄 One-click updates
 
 `Settings > General > Update Cool Mod` downloads the latest build straight from
@@ -556,6 +568,7 @@ you would change most also have a menu option.
 | `menu_background_custom` | — | Which custom background is selected (written by the mod) |
 | `finished_song_sfx` | `1` | End-of-song sound on/off |
 | `finished_song_sfx_volume` | `1` | Multiplies that sound's volume |
+| `sfx_volume_…` | `1` | Volume of each game sound effect, `0` to `1` (e.g. `sfx_volume_miss_note`, `sfx_volume_menu_scroll`) |
 | `show_difficulty` | `1` | Show the `Difficulty: X` label on the song panel |
 | `show_cool_note_streak` | `1` | Show the note streak callout during a song |
 | `note_streak_size` | `72` | Size of the note streak text |
