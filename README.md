@@ -387,6 +387,8 @@ while it measures, and the next time it only checks new songs.
 When you open the game or scan your songs, the song list starts on a random
 song instead of always the first one.
 
+It's off by default: turn on `Random Starting Song` in `Settings > General`.
+
 ### 🤝 No failing in Versus
 
 Versus hides the health bar, so you could fail without any warning. Like in
@@ -585,6 +587,7 @@ you would change most also have a menu option.
 | `time_display_color` | `FFFFFF` | Its colour, `RRGGBB` |
 | `time_display_font` | — | One of the game's fonts; empty uses the default |
 | `check_for_updates` | `1` | Look for a newer build on startup |
+| `random_starting_song` | `0` | Start the song list on a random song after opening the game or scanning |
 | `difficulty_last_ref` | — | Reference used on the last calculation (written by the mod) |
 
 On the 1.0.0.4080 build the slideshow interval lives under `[video]` as

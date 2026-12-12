@@ -44,6 +44,7 @@ namespace CloneHeroMod
         public const string ClaveTiempoFuente = "time_display_font";
         public const string ClaveComprobar = "check_for_updates";
         public const string ClaveVolumenSfx = "finished_song_sfx_volume";
+        public const string ClaveCancionAleatoria = "random_starting_song";
 
         public const float SlideshowPorDefecto = 1f;         // encendido (0 = apagado)
         public const float SegundosPorDefecto = 300f;        // 5 minutos
@@ -68,6 +69,7 @@ namespace CloneHeroMod
         private static string tiempoFuente = "";
         private static float comprobar = 1f;
         private static float volumenSfx = 1f;
+        private static float cancionAleatoria;      // apagada por defecto
         private static float slideshow;
         private static float slideshowSegundos = SegundosPorDefecto;
 
@@ -133,6 +135,30 @@ namespace CloneHeroMod
             catch (Exception ex)
             {
                 MelonLogger.Warning("[Ajustes] guardar " + clave + ": " + ex.Message);
+            }
+        }
+
+        // Cancion al azar resaltada al abrir la lista tras arrancar o escanear
+        // (CancionAleatoria). Se conmuta desde Settings > General.
+        public static bool CancionAleatoria
+        {
+            get
+            {
+                if (!cargado) { Cargar(); }
+                return cancionAleatoria >= 0.5f;
+            }
+        }
+
+        public static void GuardarCancionAleatoria(bool activo)
+        {
+            try
+            {
+                cancionAleatoria = activo ? 1f : 0f;
+                EscribirClave(RutaSettings(), Seccion, ClaveCancionAleatoria, cancionAleatoria);
+            }
+            catch (Exception ex)
+            {
+                MelonLogger.Warning("[Ajustes] guardar cancion aleatoria: " + ex.Message);
             }
         }
 
@@ -490,6 +516,7 @@ namespace CloneHeroMod
 
                 sfxFin = LeerOEscribir(ruta, ClaveSfxFin, 1f, 0f, 1f);
                 volumenSfx = LeerOEscribir(ruta, ClaveVolumenSfx, 1f, 0f, 1f);
+                cancionAleatoria = LeerOEscribir(ruta, ClaveCancionAleatoria, 0f, 0f, 1f);
                 mostrarDificultad = LeerOEscribir(ruta, ClaveMostrarDificultad, 1f, 0f, 1f);
                 mostrarRacha = LeerOEscribir(ruta, ClaveMostrarRacha, 1f, 0f, 1f);
                 rachaTamano = LeerOEscribir(ruta, ClaveRachaTamano, RachaTamanoPorDefecto,

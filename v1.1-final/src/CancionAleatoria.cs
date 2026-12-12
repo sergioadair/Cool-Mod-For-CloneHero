@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Reflection;
 using MelonLoader;
 
@@ -19,8 +19,47 @@ namespace CloneHeroMod
     // entrar a la lista (OnEnable y, la primera vez, tambien tras Start, que
     // si no la pisaria). Si la lista se esta viendo cuando acaba el escaneo,
     // no: se queda en la primera, como en el juego. Todo lo demas sigue igual.
+    //
+    // Es opcional y viene APAGADA: la fila "Random Starting Song" de
+    // Settings > General la enciende. Apagada, el mod no mueve el cursor.
     public static class CancionAleatoria
     {
+        public const string Prefijo = "Random Starting Song";
+
+        private static readonly VigilanteMenu vigilante =
+            new VigilanteMenu("Aleatoria", Prefijo);
+
+        private static string Texto()
+        {
+            return Prefijo + ": " + (Ajustes.CancionAleatoria ? "Yes" : "No");
+        }
+
+        // En el prefix de OnEnable de Settings > General (OpcionCalcular).
+        public static void AnadirFila(object menu)
+        {
+            vigilante.Preparar(menu);
+            FilasMenu.Anadir(menu, Texto(), Prefijo);
+        }
+
+        // Cada fotograma de menu, con el ultimo General abierto. Conmuta al
+        // ABRIR la fila (VigilanteMenu), no con PostSelect: ese engancha dos
+        // metodos y un interruptor podria cambiar dos veces.
+        public static void TickMenu(object menu)
+        {
+            try
+            {
+                if (menu == null || vigilante.RecienAbierta(menu) == null)
+                {
+                    return;
+                }
+                Ajustes.GuardarCancionAleatoria(!Ajustes.CancionAleatoria);
+                FilasMenu.Escribir(menu, Prefijo, Texto());
+            }
+            catch (Exception)
+            {
+            }
+        }
+
         private static MethodInfo seleccionar;      // BaseMenu.m71(int, bool)
         private static MethodInfo elementoEn;       // SongDirectory.m44(int)
         private static PropertyInfo cuentaLista;    // SongDirectory.m35
@@ -118,6 +157,10 @@ namespace CloneHeroMod
         {
             try
             {
+                if (!Ajustes.CancionAleatoria)
+                {
+                    return;
+                }
                 Il2Cpp.CHNetManager red = Il2Cpp.CHNetManager.instance;
                 if (red != null && (bool)enLinea.GetValue(red))
                 {

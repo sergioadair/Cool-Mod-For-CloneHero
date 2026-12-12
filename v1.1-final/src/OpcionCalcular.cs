@@ -225,6 +225,7 @@ namespace CloneHeroMod
         public static void Tick()
         {
             referencia.Tick(ultimoMenu);
+            CancionAleatoria.TickMenu(ultimoMenu);
             // Si ya habia una pasada en marcha, se espera a que acabe: anota
             // la referencia vieja y la nueva pasada vera la diferencia.
             if (recalcularPendiente && !CalculadorDificultad.Corriendo)
@@ -416,6 +417,7 @@ namespace CloneHeroMod
                                    VolumenCanciones.NombreNormalizar);
             FilasMenu.Anadir(menu, VolumenCanciones.NombreRestaurar,
                                    VolumenCanciones.NombreRestaurar);
+            CancionAleatoria.AnadirFila(menu);
             FilasMenu.Anadir(menu, ImportarCopia.Nombre, ImportarCopia.Nombre);
             FilasMenu.Anadir(menu, Actualizador.Texto(), Actualizador.Etiqueta);
         }
