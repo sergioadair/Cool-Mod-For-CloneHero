@@ -18,7 +18,7 @@ Two builds are available, one per game version:
 
 | Game version | Folder | How it works |
 |---|---|---|
-| **1.1.0.6161-final** and **1.1.0.6142-final** | [`v1.1.0.6161-final/`](v1.1.0.6161-final/) | MelonLoader mod (`.dll` you drop in) |
+| **1.1.0.6169-final**, **1.1.0.6161-final** and **1.1.0.6142-final** | [`v1.1.0.6161-final/`](v1.1.0.6161-final/) | MelonLoader mod (`.dll` you drop in) |
 | **1.0.0.4080-final** | [`v1.0.0.4080-final/`](v1.0.0.4080-final/) | patched `Assembly-CSharp.dll` |
 
 > Check your version in the upper corner of the main menu. Pick the folder that
@@ -52,7 +52,7 @@ Two builds are available, one per game version:
   - [Works with GHLarp](#-works-with-ghlarp)
   - [Stays out of the way while you play](#-stays-out-of-the-way-while-you-play)
 - [Installation](#-installation)
-  - [For game version 1.1.0.6161-final or 1.1.0.6142-final](#for-game-version-1106161-final-or-1106142-final)
+  - [For game version 1.1.0.6169-final, 1.1.0.6161-final or 1.1.0.6142-final](#for-game-version-1106169-final-1106161-final-or-1106142-final)
   - [For game version 1.0.0.4080-final](#for-game-version-1004080-final)
 - [Settings](#-settings)
 - [Building from source](#-building-from-source)
@@ -399,7 +399,7 @@ Moving to a new copy of Clone Hero? `Settings > General > Import From Another
 Copy` brings your stuff over. Press **Browse...**, choose the other copy's
 folder and tick what you want: profiles, settings, scores and stats, favorites
 and setlists, your Custom folder and Cool Mod's song volumes. Works from
-versions 1.1.0.6142 and 1.1.0.6161.
+versions 1.1.0.6142, 1.1.0.6161 and 1.1.0.6169.
 
 What gets replaced is backed up first, and your Custom folder only gets what
 it's missing — nothing in it is overwritten. The game restarts by itself when
@@ -496,7 +496,7 @@ and with it on, next to nothing.
 
 ## 📥 Installation
 
-### For game version 1.1.0.6161-final or 1.1.0.6142-final
+### For game version 1.1.0.6169-final, 1.1.0.6161-final or 1.1.0.6142-final
 
 It does not touch any game file.
 

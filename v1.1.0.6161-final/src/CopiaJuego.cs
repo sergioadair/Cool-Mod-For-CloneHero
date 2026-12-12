@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -27,7 +27,17 @@ namespace CloneHeroMod
         // la 6161 se hizo copiando estos mismos archivos, y el juego los leyo
         // sin quejarse. Las 1.0 y las 0.x guardan las puntuaciones en otro
         // formato.
-        public static readonly string[] VersionesProbadas = { "1.1.0.6142", "1.1.0.6161" };
+        // "a, b and c"
+        private static string Lista(string[] v)
+        {
+            if (v.Length < 2)
+            {
+                return string.Join("", v);
+            }
+            return string.Join(", ", v, 0, v.Length - 1) + " and " + v[v.Length - 1];
+        }
+
+        public static readonly string[] VersionesProbadas = { "1.1.0.6142", "1.1.0.6161", "1.1.0.6169" };
 
         public string Raiz;          // la carpeta del .exe
         public string Version;
@@ -83,7 +93,7 @@ namespace CloneHeroMod
             if (!Probada(c.Version))
             {
                 error = "That copy is Clone Hero " + c.Version + ". Importing only works from "
-                      + string.Join(" and ", VersionesProbadas) + ".";
+                      + Lista(VersionesProbadas) + ".";
                 return null;
             }
             if (Igual(c.Raiz, actual.Raiz))
