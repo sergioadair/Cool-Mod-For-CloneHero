@@ -18,7 +18,7 @@ Two builds are available, one per game version:
 
 | Game version | Folder | How it works |
 |---|---|---|
-| **1.1.0.6169-final**, **1.1.0.6161-final** and **1.1.0.6142-final** | [`v1.1.0.6161-final/`](v1.1.0.6161-final/) | MelonLoader mod (`.dll` you drop in) |
+| **1.1.0.6169-final**, **1.1.0.6161-final** and **1.1.0.6142-final** | [`v1.1-final/`](v1.1-final/) | MelonLoader mod (`.dll` you drop in) |
 | **1.0.0.4080-final** | [`v1.0.0.4080-final/`](v1.0.0.4080-final/) | patched `Assembly-CSharp.dll` |
 
 > Check your version in the upper corner of the main menu. Pick the folder that
@@ -500,7 +500,7 @@ and with it on, next to nothing.
 
 It does not touch any game file.
 
-1. Download [`CoolMod-v1.1.0.6161-AllInOne.zip`](v1.1.0.6161-final/CoolMod-v1.1.0.6161-AllInOne.zip).
+1. Download [`CoolMod-v1.1-AllInOne.zip`](v1.1-final/CoolMod-v1.1-AllInOne.zip).
 2. Extract it into your Clone Hero folder (the one with `Clone Hero.exe`).
 3. Start the game. **The first launch takes a couple of minutes** — that only
    happens once.
@@ -511,7 +511,7 @@ The package includes [MelonLoader](https://github.com/LavaGang/MelonLoader) 0.7.
 which is what loads the mod (its license is in `MelonLoader\Documentation`).
 
 > **Already have MelonLoader?** Just copy
-> [`v1.1.0.6161-final/CloneHeroMod.dll`](v1.1.0.6161-final/) into `Mods` and
+> [`v1.1-final/CloneHeroMod.dll`](v1.1-final/) into `Mods` and
 > [`assets/Sounds/yourock.opus`](assets/Sounds/) into your **`Custom\Sounds\`** folder,
 > and *(optionally)* the images from [`assets/Menu Backgrounds/`](assets/Menu%20Backgrounds/)
 > into **`Custom\Menu Backgrounds\`**.
@@ -594,7 +594,7 @@ On the 1.0.0.4080 build the slideshow interval lives under `[video]` as
 
 ## 🔧 Building from source
 
-The 1.1 mod source is in [`v1.1.0.6161-final/src/`](v1.1.0.6161-final/src/).
+The 1.1 mod source is in [`v1.1-final/src/`](v1.1-final/src/).
 You need the .NET 6 SDK and a copy of the game with MelonLoader already run once
 (the build references the interop assemblies it generates).
 
